@@ -12,7 +12,13 @@
       "Bash(rm:*)",
       "Bash(grep:*)",
       "Bash(sed:*)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(cargo build-sbf:*)",
+      "Bash(timeout 30 npm test)",
+      "Bash(find:*)",
+      "Bash(cargo check:*)",
+      "Bash(git add:*)",
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []

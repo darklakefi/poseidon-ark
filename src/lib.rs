@@ -1,4 +1,4 @@
-use solana_program::poseidon::{hashv, Endianness, Parameters};
+use pinocchio::syscalls::sol_poseidon;
 
 pub struct Poseidon;
 
@@ -13,13 +13,33 @@ impl Poseidon {
             return Err("Empty input".to_string());
         }
         
-        // Convert &[u8; 32] to &[u8] for the syscall
-        let byte_slices: Vec<&[u8]> = inputs.iter().map(|&arr| &arr[..]).collect();
+        if inputs.len() > 12 {
+            return Err("Too many inputs (max 12)".to_string());
+        }
         
-        // Use Solana's native Poseidon syscall
-        let result = hashv(Parameters::Bn254X5, Endianness::LittleEndian, &byte_slices)
-            .map_err(|_| "Poseidon syscall failed".to_string())?;
+        // Convert &[u8; 32] to &[u8] slices
+        // The syscall expects a pointer to an array of slice metadata (ptr + len pairs)
+        let slices: Vec<&[u8]> = inputs.iter().map(|arr| &arr[..]).collect();
+        
+        let mut result = [0u8; 32];
+        
+        // Call the syscall
+        // Parameters: Bn254X5 = 0
+        // Endianness: BigEndian = 0  
+        unsafe {
+            let ret = sol_poseidon(
+                0,  // POSEIDON_PARAMETERS_BN254_X5
+                0,  // POSEIDON_ENDIANNESS_BIG_ENDIAN
+                slices.as_ptr() as *const _ as *const u8,
+                slices.len() as u64,
+                result.as_mut_ptr(),
+            );
             
-        Ok(result.to_bytes())
+            if ret != 0 {
+                return Err(format!("Poseidon syscall failed with code: {}", ret));
+            }
+        }
+        
+        Ok(result)
     }
 }

@@ -9,5 +9,5 @@ repository = "https://github.com/arnaucube/poseidon-ark"
 readme = "README.md"
 
 [dependencies]
-solana-program = "1.18"
+pinocchio = "0.6"
 
